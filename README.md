@@ -258,3 +258,25 @@ The routes never access the data directly: they only use the methods of the stor
 
 - **Data disappears on restart.** All the products are lost when the server stops, and ids start again from 1.
 - **One server process only.** Each process has its own memory. Do not use Uvicorn's `--workers` option: each process would have its own product list and the responses would be inconsistent.
+
+## Livraison et déploiement (v1.1.0)
+
+La configuration de la version `1.1.0` est séparée de la version stable (`docker-compose.yml`) via le fichier `docker-compose.1.1.0.yml`.
+
+### Déployer StockFlow 1.1.0
+1. Mettre à jour la branche `main` et construire l'image :
+   ```bash
+   git checkout main && git pull origin main
+   docker build -t stockflow:1.1.0 .
+   ```
+2. Arrêter la version précédente (sans supprimer les images) et démarrer la 1.1.0 :
+   ```bash
+   docker compose down
+   docker compose -f docker-compose.1.1.0.yml up -d
+   ```
+
+### Revenir à la version stable
+```bash
+docker compose -f docker-compose.1.1.0.yml down
+docker compose up -d
+```

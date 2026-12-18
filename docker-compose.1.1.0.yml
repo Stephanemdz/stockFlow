@@ -1,0 +1,13 @@
+services:
+  stockflow:
+    image: stockflow:1.1.0
+    build:
+      context: .
+      args:
+        APP_VERSION: 1.1.0
+    container_name: stockflow-1.1.0
+    ports:
+      - "8080:8000"
+    environment:
+      - APP_VERSION=1.1.0
+    restart: unless-stopped
