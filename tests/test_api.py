@@ -151,3 +151,64 @@ def test_deleted_id_is_not_reused(client):
 
     second = create_product(client, "Mouse")
     assert second["id"] == 2
+
+
+# --- Withdraw ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("quantity, remaining", [(3, 7), (10, 0)])
+def test_withdraw_updates_product(client, quantity, remaining):
+    other = create_product(client, "Mouse")
+    product = create_product(client, quantity=10)
+    url = f"/products/{product['id']}"
+
+    response = client.post(f"{url}/withdraw", json={"quantity": quantity})
+
+    expected = {**product, "quantity": remaining}
+    assert response.status_code == 200
+    assert response.json() == expected
+    read = client.get(url)
+    assert read.status_code == 200
+    assert read.json() == expected
+    assert client.get(f"/products/{other['id']}").json() == other
+
+
+def test_withdraw_insufficient_stock_returns_409(client):
+    product = create_product(client, quantity=10)
+    url = f"/products/{product['id']}"
+
+    response = client.post(f"{url}/withdraw", json={"quantity": 11})
+
+    assert response.status_code == 409
+    assert client.get(url).json() == product
+
+
+def test_withdraw_unknown_product_returns_404(client):
+    response = client.post("/products/999/withdraw", json={"quantity": 1})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Product 999 not found"}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"quantity": None},
+        {"quantity": 0},
+        {"quantity": -1},
+        {"quantity": 1.5},
+        {"quantity": 3.0},
+        {"quantity": "3"},
+        {"quantity": True},
+        {"quantity": []},
+        {"quantity": {}},
+    ],
+)
+def test_withdraw_rejects_invalid_quantity(client, payload):
+    product = create_product(client)
+    url = f"/products/{product['id']}"
+
+    response = client.post(f"{url}/withdraw", json=payload)
+
+    assert response.status_code == 422
+    assert client.get(url).json() == product
