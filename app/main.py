@@ -70,6 +70,11 @@ def withdraw_product(product_id: int, payload: WithdrawRequest):
     if product is None:
         raise _not_found(product_id)
 
+def delete_product(product_id: int):
+    if not store.delete(product_id):
+        raise _not_found(product_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
     if payload.quantity > product.quantity:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -78,8 +83,3 @@ def withdraw_product(product_id: int, payload: WithdrawRequest):
 
     product.quantity -= payload.quantity
     return product
-
-def delete_product(product_id: int):
-    if not store.delete(product_id):
-        raise _not_found(product_id)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
