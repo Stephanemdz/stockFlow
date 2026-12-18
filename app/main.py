@@ -64,6 +64,12 @@ def create_product(payload: ProductCreate):
     tags=["products"],
 )
 
+def delete_product(product_id: int):
+    if not store.delete(product_id):
+        raise _not_found(product_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @app.post("/products/{product_id}/withdraw", response_model=Product, tags=["products"])
 def withdraw_product(product_id: int, payload: WithdrawRequest):
     product = store.get(product_id)
@@ -78,8 +84,3 @@ def withdraw_product(product_id: int, payload: WithdrawRequest):
 
     product.quantity -= payload.quantity
     return product
-
-def delete_product(product_id: int):
-    if not store.delete(product_id):
-        raise _not_found(product_id)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
