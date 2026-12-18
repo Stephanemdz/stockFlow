@@ -1,6 +1,6 @@
 # StockFlow
 
-StockFlow is a small stock management REST API written in Python with FastAPI. It lets you create, list, read and delete products.
+StockFlow is a small stock management REST API written in Python with FastAPI. It lets you create, list, read and delete products, and withdraw units from stock.
 
 The project is intentionally simple: products are kept **in memory**, there is no database, no authentication and no graphical interface.
 
@@ -83,9 +83,11 @@ With the server running, open the **Swagger** documentation at <http://localhost
 | `GET`    | `/products`      | List the products                   | 200     |            |
 | `GET`    | `/products/{id}` | Read a product                      | 200     | 404, 422   |
 | `POST`   | `/products`      | Create a product                    | 201     | 422        |
+| `POST`   | `/products/{id}/withdraw` | Withdraw units from stock | 200 | 404, 409, 422 |
 | `DELETE` | `/products/{id}` | Delete a product (no response body) | 204     | 404, 422   |
 
 - `404`: the product does not exist;
+- `409`: the requested quantity exceeds the available stock. The stock stays unchanged;
 - `422`: the data sent is invalid (the `detail` field of the response explains why).
 
 A product looks like this:
@@ -97,6 +99,12 @@ A product looks like this:
 - `id` is generated automatically (1, 2, 3…). The id of a deleted product is not reused while the application is running;
 - `name` is stripped of leading and trailing spaces, then must contain between 1 and 100 characters;
 - `quantity` is an integer greater than or equal to 0.
+
+To withdraw stock, send `{"quantity": 3}` to `POST /products/{id}/withdraw`.
+The quantity must be a positive JSON integer. A missing value, `null`, zero,
+negative numbers, decimals, strings and booleans return `422` without changing stock.
+The response contains the updated product. Withdrawing all remaining units leaves
+the product available with `quantity` set to `0`.
 
 ## 5. Request examples
 
@@ -121,9 +129,15 @@ curl -X POST http://localhost:8000/products \
 curl http://localhost:8000/products
 # [{"id":1,"name":"MacBook Pro","quantity":10}]
 
-# Read a product
+# Withdraw 3 units
+curl -X POST http://localhost:8000/products/1/withdraw \
+  -H "Content-Type: application/json" \
+  -d '{"quantity": 3}'
+# {"id":1,"name":"MacBook Pro","quantity":7}
+
+# Verify the remaining stock
 curl http://localhost:8000/products/1
-# {"id":1,"name":"MacBook Pro","quantity":10}
+# {"id":1,"name":"MacBook Pro","quantity":7}
 
 # Delete a product (-i shows the HTTP status: 204 No Content)
 curl -i -X DELETE http://localhost:8000/products/1
@@ -151,7 +165,11 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8000/products `
 # List the products
 Invoke-RestMethod http://localhost:8000/products
 
-# Read a product
+# Withdraw 3 units
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/products/1/withdraw `
+  -ContentType "application/json" -Body '{"quantity": 3}'
+
+# Verify the remaining stock
 Invoke-RestMethod http://localhost:8000/products/1
 
 # Delete a product
