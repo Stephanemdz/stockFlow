@@ -272,11 +272,11 @@ La configuration de la version `1.1.0` est séparée de la version stable (`dock
 2. Arrêter la version précédente (sans supprimer les images) et démarrer la 1.1.0 :
    ```bash
    docker compose down
-   docker compose -f docker-compose.1.1.0.yml up -d
+   docker compose -f docker-compose.release.yml up -d
    ```
 
 ### Revenir à la version stable
 ```bash
-docker compose -f docker-compose.1.1.0.yml down
+docker compose -f docker-compose.release.yml down
 docker compose up -d
 ```
