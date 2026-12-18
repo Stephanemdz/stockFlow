@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, StrictInt
 
 # A name is stripped of leading and trailing whitespace, then must contain
 # between 1 and 100 characters. Otherwise FastAPI automatically returns a 422.
@@ -38,3 +38,6 @@ class HealthResponse(BaseModel):
 class VersionResponse(BaseModel):
     name: str
     version: str
+
+class WithdrawRequest(BaseModel):
+    quantity: StrictInt = Field(..., gt=0)
